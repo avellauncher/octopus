@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Octopus — Умный ИИ для роста ваших соцсетей</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0a12;
+      --accent-cyan: #00f5d4;
+      --accent-magenta: #f72585;
+      --accent-orange: #ff6b35;
+      --accent-purple: #7b2cbf;
+      --accent-blue: #4361ee;
+      --text-light: #e8e8e8;
+      --text-muted: #8b8b9e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      overflow-x: hidden;
+    }
+
+    /* Animated gradient background */
+    .bg-gradient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      background: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(123, 44, 191, 0.4), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 50%, rgba(247, 37, 133, 0.2), transparent),
+        radial-gradient(ellipse 50% 30% at 20% 80%, rgba(0, 245, 212, 0.15), transparent),
+        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(67, 97, 238, 0.2), transparent);
+      animation: bgPulse 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgPulse {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.8; transform: scale(1.05); }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: float 20s infinite;
+    }
+
+    .particle:nth-child(1) { left: 10%; animation-delay: 0s; background: var(--accent-cyan); }
+    .particle:nth-child(2) { left: 20%; animation-delay: -5s; background: var(--accent-magenta); }
+    .particle:nth-child(3) { left: 30%; animation-delay: -10s; background: var(--accent-orange); }
+    .particle:nth-child(4) { left: 50%; animation-delay: -2s; background: var(--accent-purple); }
+    .particle:nth-child(5) { left: 70%; animation-delay: -7s; background: var(--accent-blue); }
+    .particle:nth-child(6) { left: 85%; animation-delay: -12s; background: var(--accent-cyan); }
+    .particle:nth-child(7) { left: 40%; animation-delay: -3s; background: var(--accent-magenta); }
+    .particle:nth-child(8) { left: 60%; animation-delay: -8s; background: var(--accent-orange); }
+    .particle:nth-child(9) { left: 90%; animation-delay: -15s; background: var(--accent-purple); }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10, 10, 18, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .logo {
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo span {
+      font-size: 1.2em;
+    }
+
+    nav {
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--accent-cyan);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: var(--bg-dark);
+      box-shadow: 0 4px 20px rgba(0, 245, 212, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 30px rgba(0, 245, 212, 0.5);
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: rgba(0, 245, 212, 0.1);
+      border: 1px solid rgba(0, 245, 212, 0.3);
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      margin-bottom: 1.5rem;
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .hero h1 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      animation: fadeInUp 0.8s ease 0.2s forwards;
+      opacity: 0;
+    }
+
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta), var(--accent-orange));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 5s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% center; }
+      50% { background-position: 100% center; }
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+      animation: fadeInUp 0.8s ease 0.4s forwards;
+      opacity: 0;
+    }
+
+    .hero .btn {
+      animation: fadeInUp 0.8s ease 0.6s forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Octopus mascot animation */
+    .octopus-mascot {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 2rem;
+      animation: floatMascot 4s ease-in-out infinite;
+    }
+
+    @keyframes floatMascot {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-15px) rotate(5deg); }
+    }
+
+    .octopus-mascot svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 30px rgba(0, 245, 212, 0.3));
+    }
+
+    /* Social platforms section */
+    .platforms {
+      padding: 6rem 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-title h2 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .platforms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .platform-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 2.5rem;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .platform-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .platform-card.tiktok::before { background: linear-gradient(90deg, #00f2ea, #ff0050); }
+    .platform-card.instagram::before { background: linear-gradient(90deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .platform-card.telegram::before { background: linear-gradient(90deg, #0088cc, #229ED9); }
+    .platform-card.vk::before { background: linear-gradient(90deg, #0077ff, #4c75a3); }
+
+    .platform-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .platform-card:hover::before {
+      opacity: 1;
+    }
+
+    .platform-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      transition: transform 0.4s;
+      padding: 18px;
+    }
+
+    .platform-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+
+    .platform-card:hover .platform-icon {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    .platform-card.tiktok .platform-icon { background: linear-gradient(135deg, rgba(0, 242, 234, 0.2), rgba(255, 0, 80, 0.2)); }
+    .platform-card.instagram .platform-icon { background: linear-gradient(135deg, rgba(240, 148, 51, 0.2), rgba(188, 24, 136, 0.2)); }
+    .platform-card.telegram .platform-icon { background: linear-gradient(135deg, rgba(0, 136, 204, 0.2), rgba(34, 158, 217, 0.2)); }
+    .platform-card.vk .platform-icon { background: linear-gradient(135deg, rgba(0, 119, 255, 0.2), rgba(76, 117, 163, 0.2)); }
+
+    .platform-card h3 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .platform-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* Features */
+    .features {
+      padding: 6rem 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .feature-item {
+      display: flex;
+      gap: 1.5rem;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.4s ease;
+    }
+
+    .feature-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(0, 245, 212, 0.2);
+      transform: translateX(10px);
+    }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .feature-item:nth-child(1) .feature-icon { background: linear-gradient(135deg, rgba(0, 245, 212, 0.2), rgba(0, 245, 212, 0.05)); }
+    .feature-item:nth-child(2) .feature-icon { background: linear-gradient(135deg, rgba(247, 37, 133, 0.2), rgba(247, 37, 133, 0.05)); }
+    .feature-item:nth-child(3) .feature-icon { background: linear-gradient(135deg, rgba(123, 44, 191, 0.2), rgba(123, 44, 191, 0.05)); }
+
+    .feature-item h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-item p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* CTA */
+    .cta {
+      padding: 6rem 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta-box {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 4rem 3rem;
+      background: linear-gradient(135deg, rgba(0, 245, 212, 0.08), rgba(123, 44, 191, 0.08));
+      border: 1px solid rgba(0, 245, 212, 0.2);
+      border-radius: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0, 245, 212, 0.05) 0%, transparent 50%);
+      animation: ctaGlow 8s ease-in-out infinite;
+    }
+
+    @keyframes ctaGlow {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(10%, 10%); }
+    }
+
+    .cta-box h2 {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .cta-box p {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    /* Footer */
+    footer {
+      padding: 3rem 2rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .hero {
+        padding: 5rem 1.5rem 3rem;
+      }
+
+      .platforms-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-box {
+        padding: 3rem 2rem;
+      }
+    }
+
+    /* Scroll animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .reveal.active {
+      animation: revealUp 0.8s ease forwards;
+    }
+
+    @keyframes revealUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <div class="particles">
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+    <span class="particle"></span>
+  </div>
+
+  <header>
+    <div class="logo">Octopus<span>🐙</span></div>
+    <nav>
+      <a href="#platforms">Платформы</a>
+      <a href="#features">Возможности</a>
+      <a href="#cta">Начать</a>
+    </nav>
+    <button class="menu-toggle" aria-label="Меню">☰</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="octopus-mascot">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="octoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#00f5d4"/>
+              <stop offset="100%" style="stop-color:#7b2cbf"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="50" cy="45" rx="25" ry="22" fill="url(#octoGrad)"/>
+          <path d="M30 55 Q25 75 35 85 Q40 90 50 85 Q60 90 65 85 Q75 75 70 55" fill="url(#octoGrad)" opacity="0.9"/>
+          <path d="M25 50 Q15 60 20 70 Q25 65 30 55" fill="url(#octoGrad)" opacity="0.8"/>
+          <path d="M75 50 Q85 60 80 70 Q75 65 70 55" fill="url(#octoGrad)" opacity="0.8"/>
+          <circle cx="42" cy="42" r="4" fill="#0a0a12"/>
+          <circle cx="58" cy="42" r="4" fill="#0a0a12"/>
+          <circle cx="44" cy="44" r="1.5" fill="#fff"/>
+          <circle cx="60" cy="44" r="1.5" fill="#fff"/>
+        </svg>
+      </div>
+      <span class="hero-badge">✨ Искусственный интеллект нового поколения</span>
+      <h1>Умный ИИ для роста ваших <span class="gradient-text">социальных сетей</span></h1>
+      <p>Octopus — интеллектуальный сервис на базе нейросетей. Автоматизируйте продвижение в TikTok, Instagram, Telegram и ВКонтакте. Рост подписчиков, лайков и вовлечённости — под контролем ИИ.</p>
+      <a href="#cta" class="btn btn-primary">Запустить рост</a>
+    </section>
+
+    <section class="platforms" id="platforms">
+      <div class="section-title reveal">
+        <h2>Поддерживаемые платформы</h2>
+        <p>Один сервис — все ваши соцсети</p>
+      </div>
+      <div class="platforms-grid">
+        <div class="platform-card tiktok reveal">
+          <div class="platform-icon"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/tiktok.svg" alt="TikTok"></div>
+          <h3>TikTok</h3>
+          <p>Вирусный контент, просмотры и подписчики. ИИ анализирует тренды и оптимизирует ваши видео.</p>
+        </div>
+        <div class="platform-card instagram reveal">
+          <div class="platform-icon"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg" alt="Instagram"></div>
+          <h3>Instagram</h3>
+          <p>Рост охватов, лайков и комментариев. Умные рекомендации по контенту и времени публикаций.</p>
+        </div>
+        <div class="platform-card telegram reveal">
+          <div class="platform-icon"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/telegram.svg" alt="Telegram"></div>
+          <h3>Telegram</h3>
+          <p>Привлечение подписчиков в каналы и группы. Таргетированная аудитория и аналитика.</p>
+        </div>
+        <div class="platform-card vk reveal">
+          <div class="platform-icon"><img src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/vk.svg" alt="ВКонтакте"></div>
+          <h3>ВКонтакте</h3>
+          <p>Продвижение сообществ, постов и историй. Максимальный охват русскоязычной аудитории.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="section-title reveal">
+        <h2>Почему Octopus</h2>
+        <p>Технологии, которые работают на вас</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-item reveal">
+          <div class="feature-icon">🧠</div>
+          <div>
+            <h4>Умная аналитика</h4>
+            <p>Нейросеть изучает вашу аудиторию и подбирает оптимальные стратегии продвижения для каждой платформы.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal">
+          <div class="feature-icon">⚡</div>
+          <div>
+            <h4>Безопасность</h4>
+            <p>Естественное поведение и соблюдение правил платформ. Никаких блокировок и рисков для аккаунта.</p>
+          </div>
+        </div>
+        <div class="feature-item reveal">
+          <div class="feature-icon">🎯</div>
+          <div>
+            <h4>Результат</h4>
+            <p>Реальный рост метрик: подписчики, лайки, комментарии и сохранения. Прозрачная статистика в личном кабинете.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="cta">
+      <div class="cta-box reveal">
+        <h2>Готовы расти?</h2>
+        <p>Присоединяйтесь к тысячам создателей, которые уже используют Octopus для продвижения своих соцсетей.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Octopus. Умный ИИ-сервис для продвижения в социальных сетях.</p>
+  </footer>
+
+  <script>
+    // Scroll reveal animation
+    const reveals = document.querySelectorAll('.reveal');
+    
+    function revealOnScroll() {
+      reveals.forEach(el => {
+        const windowHeight = window.innerHeight;
+        const elementTop = el.getBoundingClientRect().top;
+        const elementVisible = 150;
+        
+        if (elementTop < windowHeight - elementVisible) {
+          el.classList.add('active');
+        }
+      });
+    }
+    
+    window.addEventListener('scroll', revealOnScroll);
+    revealOnScroll();
+
+    // Mobile menu
+    const menuToggle = document.querySelector('.menu-toggle');
+    const nav = document.querySelector('nav');
+    if (menuToggle && nav) {
+      menuToggle.addEventListener('click', () => {
+        nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+        nav.style.flexDirection = 'column';
+        nav.style.position = 'absolute';
+        nav.style.top = '100%';
+        nav.style.left = '0';
+        nav.style.right = '0';
+        nav.style.background = 'rgba(10, 10, 18, 0.95)';
+        nav.style.padding = '2rem';
+        nav.style.gap = '1.5rem';
+      });
+    }
+  </script>
+</body>
+</html>
